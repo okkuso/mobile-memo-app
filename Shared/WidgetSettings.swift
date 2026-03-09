@@ -23,6 +23,7 @@ final class WidgetSettings {
     var opacity: Double
     var displayMode: String
     var selectedMemoId: UUID?
+    var showTitle: Bool
 
     init(
         id: UUID = UUID(),
@@ -32,7 +33,8 @@ final class WidgetSettings {
         textColorHex: String = "#333333",
         opacity: Double = 1.0,
         displayMode: DisplayMode = .single,
-        selectedMemoId: UUID? = nil
+        selectedMemoId: UUID? = nil,
+        showTitle: Bool = true
     ) {
         self.id = id
         self.fontSize = fontSize
@@ -42,6 +44,7 @@ final class WidgetSettings {
         self.opacity = opacity
         self.displayMode = displayMode.rawValue
         self.selectedMemoId = selectedMemoId
+        self.showTitle = showTitle
     }
 
     var displayModeEnum: DisplayMode {

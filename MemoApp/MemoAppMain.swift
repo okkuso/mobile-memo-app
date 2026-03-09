@@ -22,7 +22,7 @@ struct MemoAppMain: App {
 
                 SettingsView()
                     .tabItem {
-                        Label("設定", systemImage: "gearshape")
+                        Label("ウィジェット設定", systemImage: "gearshape")
                     }
             }
             .onOpenURL { url in

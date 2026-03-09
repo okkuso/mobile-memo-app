@@ -5,18 +5,15 @@ import WidgetKit
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var allSettings: [WidgetSettings]
-    @Query(sort: [
-        SortDescriptor(\Memo.isPinned, order: .reverse),
-        SortDescriptor(\Memo.updatedAt, order: .reverse),
-    ]) private var memos: [Memo]
+    @Query(sort: \Memo.updatedAt, order: .reverse) private var memos: [Memo]
 
     @State private var fontSize: Double = 14.0
     @State private var fontName: String = "default"
-    @State private var backgroundColorHex: String = "#FDFD96"
-    @State private var textColorHex: String = "#333333"
-    @State private var opacity: Double = 1.0
+    @State private var backgroundColor: Color = Color(hex: "#FDFD96")
+    @State private var textColor: Color = Color(hex: "#333333")
     @State private var displayMode: DisplayMode = .single
     @State private var selectedMemoId: UUID?
+    @State private var showTitle: Bool = true
     @State private var hasLoaded: Bool = false
 
     private let fontOptions: [(name: String, label: String)] = [
@@ -49,7 +46,7 @@ struct SettingsView: View {
 
                 previewSection
             }
-            .navigationTitle("設定")
+            .navigationTitle("ウィジェット設定")
             .onAppear {
                 if !hasLoaded {
                     loadSettings()
@@ -88,6 +85,9 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: displayMode) { _, _ in applySettings() }
+
+            Toggle("タイトルを表示", isOn: $showTitle)
+                .onChange(of: showTitle) { _, _ in applySettings() }
         }
     }
 
@@ -95,93 +95,52 @@ struct SettingsView: View {
 
     private var colorSettingsSection: some View {
         Section("カラー設定") {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("背景色")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            ColorPicker("背景色", selection: $backgroundColor, supportsOpacity: false)
+                .onChange(of: backgroundColor) { _, _ in applySettings() }
 
-                colorGrid(selectedHex: $backgroundColorHex)
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("テキスト色")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-
-                colorGrid(selectedHex: $textColorHex)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("不透明度")
-                    Spacer()
-                    Text("\(Int(opacity * 100))%")
-                        .foregroundStyle(.secondary)
-                }
-                Slider(value: $opacity, in: 0.0...1.0, step: 0.05)
-                    .onChange(of: opacity) { _, _ in applySettings() }
-            }
-        }
-    }
-
-    private func colorGrid(selectedHex: Binding<String>) -> some View {
-        let allColors = AppConstants.defaultMemoColors + ["#333333", "#666666"]
-        return HStack(spacing: 10) {
-            ForEach(allColors, id: \.self) { hex in
-                Circle()
-                    .fill(Color(hex: hex))
-                    .frame(width: 28, height: 28)
-                    .overlay(
-                        Circle()
-                            .strokeBorder(Color.primary, lineWidth: selectedHex.wrappedValue == hex ? 2.5 : 0.5)
-                    )
-                    .onTapGesture {
-                        selectedHex.wrappedValue = hex
-                        applySettings()
-                    }
-            }
+            ColorPicker("テキスト色", selection: $textColor, supportsOpacity: false)
+                .onChange(of: textColor) { _, _ in applySettings() }
         }
     }
 
     // MARK: - Memo Selection
 
     private var memoSelectionSection: some View {
-        Section("メモ選択") {
+        Section("表示対象") {
             if memos.isEmpty {
                 Text("メモがありません")
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(memos) { memo in
-                    HStack {
-                        Circle()
-                            .fill(Color(hex: memo.colorHex))
-                            .frame(width: 10, height: 10)
-
-                        Text(memo.title.isEmpty ? (memo.content.components(separatedBy: .newlines).first.map { String($0.prefix(30)) } ?? "新規メモ") : memo.title)
-                            .lineLimit(1)
-
-                        Spacer()
-
-                        if selectedMemoId == memo.id {
-                            Image(systemName: "checkmark")
-                                .foregroundStyle(.blue)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        selectedMemoId = memo.id
-                        applySettings()
+                Picker("メモ", selection: $selectedMemoId) {
+                    ForEach(memos) { memo in
+                        Text(memoDisplayTitle(memo))
+                            .tag(Optional(memo.id))
                     }
                 }
+                .pickerStyle(.menu)
+                .onChange(of: selectedMemoId) { _, _ in applySettings() }
             }
         }
     }
 
+    private func memoDisplayTitle(_ memo: Memo) -> String {
+        if !memo.title.isEmpty { return memo.title }
+        if let firstLine = memo.content.components(separatedBy: .newlines).first, !firstLine.isEmpty {
+            return String(firstLine.prefix(30))
+        }
+        return "新規メモ"
+    }
+
     // MARK: - Preview
+
+    private var selectedMemo: Memo? {
+        guard let id = selectedMemoId else { return memos.first }
+        return memos.first { $0.id == id } ?? memos.first
+    }
 
     private var previewSection: some View {
         Section("プレビュー") {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: displayMode == .list ? 6 : 8) {
                 let previewFont: Font = {
                     if fontName == "default" {
                         return .system(size: fontSize)
@@ -189,17 +148,52 @@ struct SettingsView: View {
                     return .custom(fontName, size: fontSize)
                 }()
 
-                Text("メモのプレビュー")
-                    .font(previewFont.bold())
-                    .foregroundStyle(Color(hex: textColorHex))
-
-                Text("ここにメモの内容が表示されます。\nウィジェットでの見た目を確認できます。")
-                    .font(previewFont)
-                    .foregroundStyle(Color(hex: textColorHex))
+                if displayMode == .single {
+                    let memo = selectedMemo
+                    if showTitle {
+                        Text(memo?.title.isEmpty == false ? memo!.title : "メモのタイトル")
+                            .font(previewFont.bold())
+                            .foregroundStyle(textColor)
+                    }
+                    Text(memo?.content.isEmpty == false ? memo!.content : "ここにメモの内容が表示されます。\nウィジェットでの見た目を確認できます。")
+                        .font(previewFont)
+                        .foregroundStyle(textColor.opacity(showTitle ? 0.8 : 1.0))
+                } else {
+                    let previewMemos = Array(memos.prefix(5))
+                    if previewMemos.isEmpty {
+                        Text("メモがありません")
+                            .font(previewFont)
+                            .foregroundStyle(textColor.opacity(0.5))
+                    } else {
+                        ForEach(previewMemos) { memo in
+                            HStack(spacing: 8) {
+                                Circle()
+                                    .fill(Color(hex: memo.colorHex))
+                                    .overlay(
+                                        Circle()
+                                            .strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
+                                    )
+                                    .frame(width: 8, height: 8)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    if showTitle {
+                                        Text(memo.title.isEmpty ? "無題のメモ" : memo.title)
+                                            .font(previewFont.bold())
+                                            .foregroundStyle(textColor)
+                                            .lineLimit(1)
+                                    }
+                                    Text(memo.content.isEmpty ? " " : memo.content)
+                                        .font(.system(size: max(fontSize - 2, 10)))
+                                        .foregroundStyle(textColor.opacity(showTitle ? 0.7 : 1.0))
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                    }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(Color(hex: backgroundColorHex).opacity(opacity))
+            .background(backgroundColor)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
         }
@@ -211,22 +205,23 @@ struct SettingsView: View {
         let s = settings
         fontSize = s.fontSize
         fontName = s.fontName
-        backgroundColorHex = s.backgroundColorHex
-        textColorHex = s.textColorHex
-        opacity = s.opacity
+        backgroundColor = Color(hex: s.backgroundColorHex)
+        textColor = Color(hex: s.textColorHex)
         displayMode = s.displayModeEnum
         selectedMemoId = s.selectedMemoId
+        showTitle = s.showTitle
     }
 
     private func applySettings() {
         let s = settings
         s.fontSize = fontSize
         s.fontName = fontName
-        s.backgroundColorHex = backgroundColorHex
-        s.textColorHex = textColorHex
-        s.opacity = opacity
+        s.backgroundColorHex = backgroundColor.toHex()
+        s.textColorHex = textColor.toHex()
+        s.opacity = 1.0
         s.displayModeEnum = displayMode
         s.selectedMemoId = selectedMemoId
+        s.showTitle = showTitle
         try? modelContext.save()
         WidgetCenter.shared.reloadAllTimelines()
     }

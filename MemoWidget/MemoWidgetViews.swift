@@ -16,9 +16,18 @@ struct MemoWidgetEntryView: View {
     var entry: MemoWidgetEntry
 
     @Environment(\.widgetFamily) var widgetFamily
+    @Environment(\.widgetRenderingMode) var renderingMode
 
     private var displayMode: DisplayMode {
         DisplayMode(rawValue: entry.settings.displayMode) ?? .single
+    }
+
+    private var isAccented: Bool {
+        renderingMode == .accented
+    }
+
+    private var textColor: Color {
+        isAccented ? .primary : Color(hex: entry.settings.textColorHex)
     }
 
     var body: some View {
@@ -31,8 +40,11 @@ struct MemoWidgetEntryView: View {
             }
         }
         .containerBackground(for: .widget) {
-            Color(hex: entry.settings.backgroundColorHex)
-                .opacity(entry.settings.opacity)
+            if isAccented {
+                Color.clear
+            } else {
+                Color(hex: entry.settings.backgroundColorHex)
+            }
         }
     }
 
@@ -42,19 +54,37 @@ struct MemoWidgetEntryView: View {
     private var singleMemoView: some View {
         if let memo = entry.selectedMemo {
             Link(destination: URL(string: "\(AppConstants.widgetDeepLinkScheme)://memo/\(memo.id)")!) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(memo.title)
-                        .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize + 2, weight: .bold))
-                        .foregroundStyle(Color(hex: entry.settings.textColorHex))
-                        .lineLimit(singleTitleLineLimit)
+                VStack(alignment: .leading, spacing: 2) {
+                    if entry.settings.showTitle {
+                        Text(memo.title)
+                            .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize, weight: .bold))
+                            .foregroundStyle(textColor)
+                            .widgetAccentable()
+                            .lineLimit(singleTitleLineLimit)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
-                    Text(memo.content)
+                    GeometryReader { geo in
+                        let lineHeight = entry.settings.fontSize + 4
+                        let maxLines = max(Int(geo.size.height / lineHeight), 1)
+                        let lines = memo.content.components(separatedBy: .newlines)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(0..<min(lines.count, maxLines), id: \.self) { i in
+                                Text(lines[i].isEmpty ? " " : lines[i])
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                            }
+                        }
                         .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize))
-                        .foregroundStyle(Color(hex: entry.settings.textColorHex).opacity(0.8))
-                        .lineLimit(singleContentLineLimit)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .foregroundStyle(textColor.opacity(entry.settings.showTitle && !isAccented ? 0.8 : (isAccented ? 0.7 : 1.0)))
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
             }
         } else {
             emptyStateView
@@ -67,15 +97,6 @@ struct MemoWidgetEntryView: View {
         case .systemMedium: return 1
         case .systemLarge: return 2
         default: return 1
-        }
-    }
-
-    private var singleContentLineLimit: Int {
-        switch widgetFamily {
-        case .systemSmall: return 3
-        case .systemMedium: return 4
-        case .systemLarge: return 12
-        default: return 3
         }
     }
 
@@ -95,6 +116,9 @@ struct MemoWidgetEntryView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
         }
     }
 
@@ -104,27 +128,30 @@ struct MemoWidgetEntryView: View {
         case .systemSmall:
             HStack(spacing: 6) {
                 Circle()
-                    .fill(Color(hex: memo.colorHex))
+                    .fill(isAccented ? .primary.opacity(0.5) : Color(hex: memo.colorHex))
                     .frame(width: 8, height: 8)
-                Text(memo.title)
+                Text(entry.settings.showTitle ? memo.title : memo.content)
                     .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize))
-                    .foregroundStyle(Color(hex: entry.settings.textColorHex))
+                    .foregroundStyle(textColor)
                     .lineLimit(1)
             }
         default:
             HStack(spacing: 8) {
                 Circle()
-                    .fill(Color(hex: memo.colorHex))
+                    .fill(isAccented ? .primary.opacity(0.5) : Color(hex: memo.colorHex))
                     .frame(width: 8, height: 8)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(memo.title)
-                        .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize, weight: .bold))
-                        .foregroundStyle(Color(hex: entry.settings.textColorHex))
-                        .lineLimit(1)
+                    if entry.settings.showTitle {
+                        Text(memo.title)
+                            .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize, weight: .bold))
+                            .foregroundStyle(textColor)
+                            .widgetAccentable()
+                            .lineLimit(1)
+                    }
                     Text(memo.content)
-                        .font(widgetFont(name: entry.settings.fontName, size: max(entry.settings.fontSize - 2, 10)))
-                        .foregroundStyle(Color(hex: entry.settings.textColorHex).opacity(0.7))
-                        .lineLimit(1)
+                        .font(widgetFont(name: entry.settings.fontName, size: entry.settings.showTitle ? max(entry.settings.fontSize - 2, 10) : entry.settings.fontSize))
+                        .foregroundStyle(textColor.opacity(entry.settings.showTitle ? 0.7 : 1.0))
+                        .lineLimit(entry.settings.showTitle ? 1 : 2)
                 }
                 Spacer(minLength: 0)
             }
@@ -155,11 +182,14 @@ struct MemoWidgetEntryView: View {
         VStack(spacing: 8) {
             Image(systemName: "note.text")
                 .font(.system(size: 24))
-                .foregroundStyle(Color(hex: entry.settings.textColorHex).opacity(0.5))
+                .foregroundStyle(textColor.opacity(0.5))
             Text("メモがありません")
                 .font(widgetFont(name: entry.settings.fontName, size: entry.settings.fontSize))
-                .foregroundStyle(Color(hex: entry.settings.textColorHex).opacity(0.5))
+                .foregroundStyle(textColor.opacity(0.5))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
     }
 }

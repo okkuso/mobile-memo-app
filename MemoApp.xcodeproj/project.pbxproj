@@ -7,36 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		/* App Source Files */
-		A10000010000000000000001 /* MemoAppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001; };
-		A10000010000000000000002 /* MemoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000002; };
-		A10000010000000000000003 /* MemoEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000003; };
-		A10000010000000000000004 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000004; };
-		A10000010000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000005; };
-
-		/* Shared Files in App Target */
-		A10000010000000000000010 /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000010; };
-		A10000010000000000000011 /* WidgetSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000011; };
-		A10000010000000000000012 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000012; };
-		A10000010000000000000013 /* ColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000013; };
-		A10000010000000000000014 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000014; };
-
-		/* Widget Source Files */
-		A10000020000000000000001 /* MemoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001; };
-		A10000020000000000000002 /* MemoWidgetProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000002; };
-		A10000020000000000000003 /* MemoWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000003; };
-		A10000020000000000000004 /* MemoWidgetIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000004; };
-		A10000020000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000005; };
-
-		/* Shared Files in Widget Target */
-		A10000020000000000000010 /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000010; };
-		A10000020000000000000011 /* WidgetSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000011; };
-		A10000020000000000000012 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000012; };
-		A10000020000000000000013 /* ColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000013; };
-		A10000020000000000000014 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000014; };
-
-		/* Widget Extension in App */
-		A10000030000000000000001 /* MemoWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C10000020000000000000001; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000010000000000000001 /* MemoAppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* MemoAppMain.swift */; };
+		A10000010000000000000002 /* MemoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000002 /* MemoListView.swift */; };
+		A10000010000000000000003 /* MemoEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000003 /* MemoEditorView.swift */; };
+		A10000010000000000000004 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000004 /* SettingsView.swift */; };
+		A10000010000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000005 /* Assets.xcassets */; };
+		A10000010000000000000010 /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000010 /* Memo.swift */; };
+		A10000010000000000000011 /* WidgetSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000011 /* WidgetSettings.swift */; };
+		A10000010000000000000012 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000012 /* Constants.swift */; };
+		A10000010000000000000013 /* ColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000013 /* ColorExtension.swift */; };
+		A10000010000000000000014 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000014 /* SharedDataManager.swift */; };
+		A10000010000000000000015 /* SchemaVersioning.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000015 /* SchemaVersioning.swift */; };
+		A10000020000000000000001 /* MemoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* MemoWidget.swift */; };
+		A10000020000000000000002 /* MemoWidgetProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000002 /* MemoWidgetProvider.swift */; };
+		A10000020000000000000003 /* MemoWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000003 /* MemoWidgetViews.swift */; };
+		A10000020000000000000004 /* MemoWidgetIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000004 /* MemoWidgetIntent.swift */; };
+		A10000020000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000005 /* Assets.xcassets */; };
+		A10000020000000000000010 /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000010 /* Memo.swift */; };
+		A10000020000000000000011 /* WidgetSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000011 /* WidgetSettings.swift */; };
+		A10000020000000000000012 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000012 /* Constants.swift */; };
+		A10000020000000000000013 /* ColorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000013 /* ColorExtension.swift */; };
+		A10000020000000000000014 /* SharedDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000014 /* SharedDataManager.swift */; };
+		A10000020000000000000015 /* SchemaVersioning.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000015 /* SchemaVersioning.swift */; };
+		A10000030000000000000001 /* MemoWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C10000020000000000000001 /* MemoWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,7 +57,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		/* App Source Files */
 		B10000010000000000000001 /* MemoAppMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoAppMain.swift; sourceTree = "<group>"; };
 		B10000010000000000000002 /* MemoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoListView.swift; sourceTree = "<group>"; };
 		B10000010000000000000003 /* MemoEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoEditorView.swift; sourceTree = "<group>"; };
@@ -72,15 +64,12 @@
 		B10000010000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000010000000000000006 /* MemoApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MemoApp.entitlements; sourceTree = "<group>"; };
 		B10000010000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-
-		/* Shared Files */
 		B10000010000000000000010 /* Memo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Memo.swift; sourceTree = "<group>"; };
 		B10000010000000000000011 /* WidgetSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSettings.swift; sourceTree = "<group>"; };
 		B10000010000000000000012 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		B10000010000000000000013 /* ColorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtension.swift; sourceTree = "<group>"; };
 		B10000010000000000000014 /* SharedDataManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDataManager.swift; sourceTree = "<group>"; };
-
-		/* Widget Source Files */
+		B10000010000000000000015 /* SchemaVersioning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaVersioning.swift; sourceTree = "<group>"; };
 		B10000020000000000000001 /* MemoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoWidget.swift; sourceTree = "<group>"; };
 		B10000020000000000000002 /* MemoWidgetProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoWidgetProvider.swift; sourceTree = "<group>"; };
 		B10000020000000000000003 /* MemoWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoWidgetViews.swift; sourceTree = "<group>"; };
@@ -88,8 +77,6 @@
 		B10000020000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000020000000000000006 /* MemoWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MemoWidget.entitlements; sourceTree = "<group>"; };
 		B10000020000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-
-		/* Products */
 		C10000010000000000000001 /* MemoApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MemoApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C10000020000000000000001 /* MemoWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MemoWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -158,6 +145,7 @@
 				B10000010000000000000012 /* Constants.swift */,
 				B10000010000000000000013 /* ColorExtension.swift */,
 				B10000010000000000000014 /* SharedDataManager.swift */,
+				B10000010000000000000015 /* SchemaVersioning.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -281,6 +269,7 @@
 				A10000010000000000000012 /* Constants.swift in Sources */,
 				A10000010000000000000013 /* ColorExtension.swift in Sources */,
 				A10000010000000000000014 /* SharedDataManager.swift in Sources */,
+				A10000010000000000000015 /* SchemaVersioning.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -297,6 +286,7 @@
 				A10000020000000000000012 /* Constants.swift in Sources */,
 				A10000020000000000000013 /* ColorExtension.swift in Sources */,
 				A10000020000000000000014 /* SharedDataManager.swift in Sources */,
+				A10000020000000000000015 /* SchemaVersioning.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -311,7 +301,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		/* Project Debug */
 		I10000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -375,7 +364,6 @@
 			};
 			name = Debug;
 		};
-		/* Project Release */
 		I10000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -432,15 +420,16 @@
 			};
 			name = Release;
 		};
-		/* App Target Debug */
 		I10000010000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MemoApp/MemoApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88283UU3K6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MemoApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "メモ";
@@ -454,24 +443,24 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.memoapp.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.widgetflexmemo.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 			};
 			name = Debug;
 		};
-		/* App Target Release */
 		I10000010000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MemoApp/MemoApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88283UU3K6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MemoApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "メモ";
@@ -485,16 +474,14 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.memoapp.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.widgetflexmemo.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 			};
 			name = Release;
 		};
-		/* Widget Target Debug */
 		I10000020000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -503,6 +490,7 @@
 				CODE_SIGN_ENTITLEMENTS = MemoWidget/MemoWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88283UU3K6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MemoWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "メモウィジェット";
@@ -513,7 +501,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.memoapp.app.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.widgetflexmemo.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -522,7 +510,6 @@
 			};
 			name = Debug;
 		};
-		/* Widget Target Release */
 		I10000020000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -531,6 +518,7 @@
 				CODE_SIGN_ENTITLEMENTS = MemoWidget/MemoWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88283UU3K6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MemoWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "メモウィジェット";
@@ -541,7 +529,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.memoapp.app.widget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.widgetflexmemo.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -581,7 +569,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = E10000010000000000000001 /* Project object */;
 }

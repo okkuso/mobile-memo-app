@@ -28,22 +28,40 @@ final class SharedDataManager {
         do {
             modelContainer = try ModelContainer(
                 for: schema,
-                configurations: [modelConfiguration]
+                configurations: modelConfiguration
             )
         } catch {
-            fatalError("Failed to create ModelContainer: \(error)")
+            // Migration failed - delete old store and recreate
+            try? FileManager.default.removeItem(at: storeURL)
+            // Also remove WAL/SHM files
+            let walURL = storeURL.appendingPathExtension("wal")
+            let shmURL = storeURL.appendingPathExtension("shm")
+            try? FileManager.default.removeItem(at: walURL)
+            try? FileManager.default.removeItem(at: shmURL)
+
+            do {
+                modelContainer = try ModelContainer(
+                    for: schema,
+                    configurations: modelConfiguration
+                )
+            } catch {
+                fatalError("Failed to create ModelContainer after reset: \(error)")
+            }
         }
     }
 
     // MARK: - Memo Operations
 
-    func fetchMemos(sortBy sortDescriptor: SortDescriptor<Memo> = SortDescriptor(\Memo.updatedAt, order: .reverse)) -> [Memo] {
+    func fetchMemos() -> [Memo] {
         let context = modelContainer.mainContext
-        let descriptor = FetchDescriptor<Memo>(sortBy: [
-            SortDescriptor(\Memo.isPinned, order: .reverse),
-            sortDescriptor,
-        ])
-        return (try? context.fetch(descriptor)) ?? []
+        let descriptor = FetchDescriptor<Memo>(
+            sortBy: [SortDescriptor(\Memo.updatedAt, order: .reverse)]
+        )
+        let memos = (try? context.fetch(descriptor)) ?? []
+        return memos.sorted { a, b in
+            if a.isPinned != b.isPinned { return a.isPinned }
+            return a.updatedAt > b.updatedAt
+        }
     }
 
     func fetchMemo(by id: UUID) -> Memo? {

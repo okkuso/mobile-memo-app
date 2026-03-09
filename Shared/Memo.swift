@@ -10,6 +10,7 @@ final class Memo {
     var updatedAt: Date
     var isPinned: Bool
     var colorHex: String
+    var sortIndex: Int
 
     init(
         id: UUID = UUID(),
@@ -18,7 +19,8 @@ final class Memo {
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
         isPinned: Bool = false,
-        colorHex: String = "#FDFD96"
+        colorHex: String = "#FFFFFF",
+        sortIndex: Int = 0
     ) {
         self.id = id
         self.title = title
@@ -27,5 +29,6 @@ final class Memo {
         self.updatedAt = updatedAt
         self.isPinned = isPinned
         self.colorHex = colorHex
+        self.sortIndex = sortIndex
     }
 }

@@ -28,7 +28,7 @@ struct MemoEntityQuery: EntityQuery {
     }
 
     func defaultResult() async -> MemoEntity? {
-        await fetchAllMemos().first
+        nil
     }
 
     @MainActor

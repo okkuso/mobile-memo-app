@@ -39,6 +39,7 @@ struct WidgetSettingsData: Sendable {
     let opacity: Double
     let displayMode: String
     let selectedMemoId: UUID?
+    let showTitle: Bool
 
     static let defaults = WidgetSettingsData(
         fontSize: 14.0,
@@ -47,7 +48,8 @@ struct WidgetSettingsData: Sendable {
         textColorHex: "#333333",
         opacity: 1.0,
         displayMode: DisplayMode.single.rawValue,
-        selectedMemoId: nil
+        selectedMemoId: nil,
+        showTitle: true
     )
 }
 
@@ -110,7 +112,8 @@ struct MemoWidgetProvider: AppIntentTimelineProvider {
             textColorHex: widgetSettings.textColorHex,
             opacity: widgetSettings.opacity,
             displayMode: widgetSettings.displayMode,
-            selectedMemoId: widgetSettings.selectedMemoId
+            selectedMemoId: widgetSettings.selectedMemoId,
+            showTitle: widgetSettings.showTitle
         )
 
         // Determine selected memo: intent selection takes priority, then settings, then first memo

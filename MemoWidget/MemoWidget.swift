@@ -15,6 +15,7 @@ struct MemoWidget: Widget {
         .configurationDisplayName("メモウィジェット")
         .description("メモを表示するウィジェット")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 

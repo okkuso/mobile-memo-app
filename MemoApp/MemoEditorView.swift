@@ -1,21 +1,39 @@
 import SwiftUI
 import SwiftData
+import WidgetKit
+import UIKit
+
+extension UIResponder {
+    private weak static var _currentFirstResponder: UIResponder?
+
+    static var currentFirstResponder: UIResponder? {
+        _currentFirstResponder = nil
+        UIApplication.shared.sendAction(#selector(findFirstResponder(_:)), to: nil, from: nil, for: nil)
+        return _currentFirstResponder
+    }
+
+    @objc private func findFirstResponder(_ sender: Any) {
+        UIResponder._currentFirstResponder = self
+    }
+}
 
 struct MemoEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     let memoId: UUID
 
     @State private var title: String = ""
     @State private var content: String = ""
     @State private var colorHex: String = "#FDFD96"
-    @State private var isPinned: Bool = false
     @State private var showDeleteConfirmation: Bool = false
     @State private var memo: Memo?
+    @State private var showCopied: Bool = false
+    @State private var showColorSheet: Bool = false
 
     var body: some View {
-        ScrollView {
+        ZStack {
             VStack(alignment: .leading, spacing: 0) {
                 TextField("タイトル", text: $title)
                     .font(.title2.bold())
@@ -37,15 +55,27 @@ struct MemoEditorView: View {
                     TextEditor(text: $content)
                         .scrollContentBackground(.hidden)
                         .background(.clear)
-                        .frame(minHeight: 300)
                         .padding(.horizontal, 12)
                         .padding(.top, 8)
                 }
+            }
 
-                colorPickerSection
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
-                    .padding(.bottom, 24)
+            // Toast message
+            if showCopied {
+                VStack {
+                    Text("全文コピーしました")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Color.black.opacity(0.75))
+                        .clipShape(Capsule())
+                        .transition(.move(edge: .top).combined(with: .opacity))
+
+                    Spacer()
+                }
+                .padding(.top, 8)
+                .animation(.easeInOut(duration: 0.3), value: showCopied)
             }
         }
         .background(Color(hex: colorHex).opacity(0.25))
@@ -53,16 +83,56 @@ struct MemoEditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 16) {
-                    Button(action: togglePin) {
-                        Image(systemName: isPinned ? "pin.fill" : "pin")
-                            .foregroundStyle(isPinned ? .orange : .secondary)
+                Menu {
+                    Button {
+                        UIPasteboard.general.string = content
+                        showCopied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                            showCopied = false
+                        }
+                    } label: {
+                        Label("全文コピー", systemImage: "doc.on.doc")
                     }
 
-                    Button(role: .destructive, action: { showDeleteConfirmation = true }) {
-                        Image(systemName: "trash")
-                            .foregroundStyle(.red)
+                    Button {
+                        showColorSheet = true
+                    } label: {
+                        Label("背景色", systemImage: "paintpalette")
                     }
+
+                    Divider()
+
+                    Button(role: .destructive) {
+                        showDeleteConfirmation = true
+                    } label: {
+                        Label("削除", systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
+            }
+            ToolbarItemGroup(placement: .keyboard) {
+                Button {
+                    insertTextAtCursor("■")
+                } label: {
+                    Text("■")
+                        .font(.title3.bold())
+                }
+                Button {
+                    insertTextAtCursor("・")
+                } label: {
+                    Text("・")
+                        .font(.title3.bold())
+                }
+                Button {
+                    insertTextAtCursor("→")
+                } label: {
+                    Text("→")
+                        .font(.title3)
+                }
+                Spacer()
+                Button("完了") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
             }
         }
@@ -72,8 +142,56 @@ struct MemoEditorView: View {
             }
             Button("キャンセル", role: .cancel) {}
         }
+        .sheet(isPresented: $showColorSheet) {
+            VStack(spacing: 16) {
+                Text("背景色")
+                    .font(.headline)
+                    .padding(.top, 20)
+
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 60))], spacing: 16) {
+                    ForEach(AppConstants.defaultMemoColors, id: \.self) { hex in
+                        VStack(spacing: 6) {
+                            Circle()
+                                .fill(Color(hex: hex))
+                                .frame(width: 44, height: 44)
+                                .overlay(
+                                    Circle()
+                                        .strokeBorder(Color.primary, lineWidth: colorHex == hex ? 2.5 : 0.5)
+                                )
+                                .overlay {
+                                    if colorHex == hex {
+                                        Image(systemName: "checkmark")
+                                            .font(.caption.bold())
+                                    }
+                                }
+
+                            Text(colorName(hex))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .onTapGesture {
+                            colorHex = hex
+                            showColorSheet = false
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+
+                Spacer()
+            }
+            .presentationDetents([.height(200)])
+            .presentationDragIndicator(.visible)
+        }
         .onAppear {
             loadMemo()
+        }
+        .onDisappear {
+            WidgetCenter.shared.reloadTimelines(ofKind: "MemoWidget")
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                WidgetCenter.shared.reloadTimelines(ofKind: "MemoWidget")
+            }
         }
         .onChange(of: title) { _, _ in
             saveChanges()
@@ -86,29 +204,6 @@ struct MemoEditorView: View {
         }
     }
 
-    private var colorPickerSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("カラー")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            HStack(spacing: 12) {
-                ForEach(AppConstants.defaultMemoColors, id: \.self) { hex in
-                    Circle()
-                        .fill(Color(hex: hex))
-                        .frame(width: 32, height: 32)
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color.primary, lineWidth: colorHex == hex ? 2.5 : 0.5)
-                        )
-                        .onTapGesture {
-                            colorHex = hex
-                        }
-                }
-            }
-        }
-    }
-
     private func loadMemo() {
         let descriptor = FetchDescriptor<Memo>(
             predicate: #Predicate<Memo> { $0.id == memoId }
@@ -118,7 +213,6 @@ struct MemoEditorView: View {
             title = found.title
             content = found.content
             colorHex = found.colorHex
-            isPinned = found.isPinned
         }
     }
 
@@ -127,20 +221,36 @@ struct MemoEditorView: View {
         memo.title = title
         memo.content = content
         memo.colorHex = colorHex
-        memo.isPinned = isPinned
         memo.updatedAt = Date()
         try? modelContext.save()
     }
 
-    private func togglePin() {
-        isPinned.toggle()
-        saveChanges()
+    private func colorName(_ hex: String) -> String {
+        switch hex {
+        case "#FFFFFF": return "ホワイト"
+        case "#FDFD96": return "イエロー"
+        case "#FFB3BA": return "ピンク"
+        case "#BAFFC9": return "グリーン"
+        case "#BAE1FF": return "ブルー"
+        case "#E8BAFF": return "パープル"
+        case "#FFE4BA": return "オレンジ"
+        default: return hex
+        }
+    }
+
+    private func insertTextAtCursor(_ text: String) {
+        if let textView = UIResponder.currentFirstResponder as? UITextView {
+            textView.insertText(text)
+        } else {
+            content.append(text)
+        }
     }
 
     private func deleteMemo() {
         if let memo {
             modelContext.delete(memo)
             try? modelContext.save()
+            WidgetCenter.shared.reloadTimelines(ofKind: "MemoWidget")
         }
         dismiss()
     }
