@@ -1,7 +1,7 @@
 import Foundation
 
 enum AppConstants {
-    static let appGroupIdentifier = "group.com.widgetflexmemo.app.shared"
+    static let appGroupIdentifier = "group.com.widgetfriendlymemo.shared"
 
     static let defaultMemoColors: [String] = [
         "#FFFFFF", // White (default)
