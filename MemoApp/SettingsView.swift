@@ -45,6 +45,7 @@ struct SettingsView: View {
                 }
 
                 previewSection
+                BackupSection()
             }
             .navigationTitle("ウィジェット設定")
             .onAppear {

@@ -31,13 +31,11 @@ final class SharedDataManager {
                 configurations: modelConfiguration
             )
         } catch {
-            // Migration failed - delete old store and recreate
-            try? FileManager.default.removeItem(at: storeURL)
-            // Also remove WAL/SHM files
-            let walURL = storeURL.appendingPathExtension("wal")
-            let shmURL = storeURL.appendingPathExtension("shm")
-            try? FileManager.default.removeItem(at: walURL)
-            try? FileManager.default.removeItem(at: shmURL)
+            // The store could not be opened (most likely a failed schema migration).
+            // Never delete user data here: move the store aside so it can be recovered,
+            // then start with an empty store so the app still launches.
+            print("SharedDataManager: failed to open store, moving it aside: \(error)")
+            Self.moveStoreAside(at: storeURL)
 
             do {
                 modelContainer = try ModelContainer(
@@ -45,8 +43,27 @@ final class SharedDataManager {
                     configurations: modelConfiguration
                 )
             } catch {
-                fatalError("Failed to create ModelContainer after reset: \(error)")
+                fatalError("Failed to create ModelContainer after moving store aside: \(error)")
             }
+        }
+    }
+
+    /// Renames the store and its WAL/SHM sidecar files to `<name>.broken-<timestamp>.*`
+    /// so a store that fails to open is preserved instead of destroyed.
+    private static func moveStoreAside(at storeURL: URL) {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let suffix = "broken-\(formatter.string(from: Date()))"
+
+        let fileManager = FileManager.default
+        for sidecar in ["", "wal", "shm"] {
+            let source = sidecar.isEmpty ? storeURL : storeURL.appendingPathExtension(sidecar)
+            guard fileManager.fileExists(atPath: source.path) else { continue }
+            let destination = sidecar.isEmpty
+                ? storeURL.appendingPathExtension(suffix)
+                : storeURL.appendingPathExtension(suffix).appendingPathExtension(sidecar)
+            try? fileManager.moveItem(at: source, to: destination)
         }
     }
 
