@@ -4,16 +4,30 @@ import WidgetKit
 import UIKit
 
 extension UIResponder {
-    private weak static var _currentFirstResponder: UIResponder?
-
+    // Walks the view hierarchy: on iOS 27, sendAction(to: nil) from a keyboard toolbar button
+    // no longer reaches the first responder, so that lookup always came back nil.
     static var currentFirstResponder: UIResponder? {
-        _currentFirstResponder = nil
-        UIApplication.shared.sendAction(#selector(findFirstResponder(_:)), to: nil, from: nil, for: nil)
-        return _currentFirstResponder
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+        for window in windows {
+            if let responder = firstResponder(in: window) {
+                return responder
+            }
+        }
+        return nil
     }
 
-    @objc private func findFirstResponder(_ sender: Any) {
-        UIResponder._currentFirstResponder = self
+    private static func firstResponder(in view: UIView) -> UIView? {
+        if view.isFirstResponder {
+            return view
+        }
+        for subview in view.subviews {
+            if let responder = firstResponder(in: subview) {
+                return responder
+            }
+        }
+        return nil
     }
 }
 
@@ -239,8 +253,9 @@ struct MemoEditorView: View {
     }
 
     private func insertTextAtCursor(_ text: String) {
-        if let textView = UIResponder.currentFirstResponder as? UITextView {
-            textView.insertText(text)
+        // UIKeyInput covers both the body (UITextView) and the title (UITextField)
+        if let input = UIResponder.currentFirstResponder as? UIKeyInput {
+            input.insertText(text)
         } else {
             content.append(text)
         }
